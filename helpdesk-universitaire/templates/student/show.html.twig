@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ticket #{{ ticket.id }} - Mini HelpDesk{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <a href="{{ path('app_student_index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Ticket #{{ ticket.id }}: {{ ticket.title }}</h3>
+        <div>
+            {% if ticket.status == 'open' %}
+                <span class="badge bg-warning text-dark fs-6">Ouvert</span>
+            {% elseif ticket.status == 'in_progress' %}
+                <span class="badge bg-info fs-6">En cours</span>
+            {% elseif ticket.status == 'resolved' %}
+                <span class="badge bg-success fs-6">Résolu</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">
+            <i class="bi bi-calendar"></i> Créé le {{ ticket.createdAt|date('d/m/Y à H:i') }}
+            {% if ticket.assignedTechnician %}
+                | <i class="bi bi-person-gear"></i> Assigné à {{ ticket.assignedTechnician.fullName }}
+            {% endif %}
+        </p>
+        <hr>
+        <p class="fs-5">{{ ticket.description }}</p>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-light">
+        <h4 class="mb-0"><i class="bi bi-chat-dots"></i> Réponses ({{ ticket.replies|length }})</h4>
+    </div>
+    <div class="card-body">
+        {% if ticket.replies is empty %}
+            <p class="text-muted">Aucune réponse pour le moment.</p>
+        {% else %}
+            {% for reply in ticket.replies %}
+                <div class="mb-3 p-3 border rounded">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <strong>
+                            {% if reply.author.isAdmin %}
+                                <span class="badge bg-danger">Admin</span>
+                            {% elseif reply.author.isTechnician %}
+                                <span class="badge bg-success">Technicien</span>
+                            {% endif %}
+                            {{ reply.author.fullName }}
+                        </strong>
+                        <small class="text-muted">{{ reply.createdAt|date('d/m/Y à H:i') }}</small>
+                    </div>
+                    <p class="mb-0">{{ reply.content|nl2br }}</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

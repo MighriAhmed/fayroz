@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - Manager{% endblock %}
+
+{% block body %}
+<h1 class="mb-4"><i class="bi bi-speedometer2"></i> Tableau de bord Manager</h1>
+
+<div class="card shadow mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtres</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" action="{{ path('app_manager_index') }}" class="row g-3">
+            <div class="col-md-5">
+                <label for="student" class="form-label">Filtrer par étudiant</label>
+                <select name="student" id="student" class="form-select">
+                    <option value="">Tous les étudiants</option>
+                    {% for student in students %}
+                        <option value="{{ student.id }}" {% if selectedStudent == student.id %}selected{% endif %}>
+                            {{ student.fullName }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label for="technician" class="form-label">Filtrer par technicien</label>
+                <select name="technician" id="technician" class="form-select">
+                    <option value="">Tous les techniciens</option>
+                    {% for technician in technicians %}
+                        <option value="{{ technician.id }}" {% if selectedTechnician == technician.id %}selected{% endif %}>
+                            {{ technician.fullName }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filtrer
+                </button>
+            </div>
+        </form>
+        <div class="mt-3">
+            <a href="{{ path('app_manager_index') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-x-circle"></i> Réinitialiser les filtres
+            </a>
+            <a href="{{ path('app_manager_export', {student: selectedStudent, technician: selectedTechnician}) }}" class="btn btn-success btn-sm">
+                <i class="bi bi-download"></i> Exporter en CSV
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="bi bi-list-ul"></i> Tickets ({{ tickets|length }})</h5>
+    </div>
+    <div class="card-body">
+        {% if tickets is empty %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Aucun ticket trouvé avec ces filtres.
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titre</th>
+                            <th>Étudiant</th>
+                            <th>Technicien</th>
+                            <th>Statut</th>
+                            <th>Date de création</th>
+                            <th>Réponses</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                            <tr>
+                                <td>#{{ ticket.id }}</td>
+                                <td>{{ ticket.title }}</td>
+                                <td>{{ ticket.student.fullName }}</td>
+                                <td>
+                                    {% if ticket.assignedTechnician %}
+                                        {{ ticket.assignedTechnician.fullName }}
+                                    {% else %}
+                                        <span class="text-muted">Non assigné</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ticket.status == 'open' %}
+                                        <span class="badge bg-warning text-dark">Ouvert</span>
+                                    {% elseif ticket.status == 'in_progress' %}
+                                        <span class="badge bg-info">En cours</span>
+                                    {% elseif ticket.status == 'resolved' %}
+                                        <span class="badge bg-success">Résolu</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ ticket.createdAt|date('d/m/Y H:i') }}</td>
+                                <td>{{ ticket.replies|length }}</td>
+                                <td>
+                                    <a href="{{ path('app_manager_ticket_show', {id: ticket.id}) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> Voir
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

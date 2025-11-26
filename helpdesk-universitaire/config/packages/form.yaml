@@ -1,0 +1,4 @@
+framework:
+    form:
+        enabled: true
+

@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tous les Tickets - Admin{% endblock %}
+
+{% block body %}
+<h1 class="mb-4"><i class="bi bi-ticket-perforated"></i> Tous les Tickets</h1>
+
+{% if tickets is empty %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Aucun ticket dans le système.
+    </div>
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titre</th>
+                    <th>Étudiant</th>
+                    <th>Technicien</th>
+                    <th>Statut</th>
+                    <th>Date de création</th>
+                    <th>Réponses</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.title }}</td>
+                        <td>{{ ticket.student.fullName }}</td>
+                        <td>
+                            {% if ticket.assignedTechnician %}
+                                {{ ticket.assignedTechnician.fullName }}
+                            {% else %}
+                                <span class="text-muted">Non assigné</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if ticket.status == 'open' %}
+                                <span class="badge bg-warning text-dark">Ouvert</span>
+                            {% elseif ticket.status == 'in_progress' %}
+                                <span class="badge bg-info">En cours</span>
+                            {% elseif ticket.status == 'resolved' %}
+                                <span class="badge bg-success">Résolu</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.createdAt|date('d/m/Y H:i') }}</td>
+                        <td>{{ ticket.replies|length }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_ticket_show', {id: ticket.id}) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Gérer
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}
+

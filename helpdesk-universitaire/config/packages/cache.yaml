@@ -1,0 +1,18 @@
+framework:
+    cache:
+        # Put the unique name of your app here: the prefix seed
+        # is used to compute stable namespaces for cache keys.
+        prefix_seed: helpdesk_universitaire
+
+        # The "app" cache stores to the filesystem by default.
+        # The data in this cache should persist between deploys.
+        # Other options include:
+        # app: cache.adapter.redis
+        # app: cache.adapter.redis_tag_aware
+        app: cache.adapter.filesystem
+
+        # The "system" cache is used by core services like the autoloader.
+        # This cache MUST be fast, MUST support tag-based invalidation, and
+        # MUST be cleared on deploy.
+        system: cache.adapter.system
+

@@ -1,0 +1,9 @@
+_security_login:
+    path: /login
+    controller: App\Controller\SecurityController::login
+    methods: [GET, POST]
+
+_security_logout:
+    path: /logout
+    methods: [GET]
+

@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tickets - Technicien{% endblock %}
+
+{% block body %}
+<h1 class="mb-4"><i class="bi bi-ticket-perforated"></i> Tickets</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-person-check"></i> Mes Tickets Assignés ({{ assignedTickets|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if assignedTickets is empty %}
+                    <p class="text-muted">Aucun ticket assigné.</p>
+                {% else %}
+                    <div class="list-group">
+                        {% for ticket in assignedTickets %}
+                            <a href="{{ path('app_technician_ticket_show', {id: ticket.id}) }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">#{{ ticket.id }}: {{ ticket.title }}</h6>
+                                    {% if ticket.status == 'open' %}
+                                        <span class="badge bg-warning text-dark">Ouvert</span>
+                                    {% elseif ticket.status == 'in_progress' %}
+                                        <span class="badge bg-info">En cours</span>
+                                    {% elseif ticket.status == 'resolved' %}
+                                        <span class="badge bg-success">Résolu</span>
+                                    {% endif %}
+                                </div>
+                                <p class="mb-1 text-muted small">{{ ticket.student.fullName }}</p>
+                                <small class="text-muted">{{ ticket.createdAt|date('d/m/Y H:i') }}</small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-exclamation-circle"></i> Tickets Non Assignés ({{ unassignedTickets|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if unassignedTickets is empty %}
+                    <p class="text-muted">Aucun ticket non assigné.</p>
+                {% else %}
+                    <div class="list-group">
+                        {% for ticket in unassignedTickets %}
+                            <a href="{{ path('app_technician_ticket_show', {id: ticket.id}) }}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">#{{ ticket.id }}: {{ ticket.title }}</h6>
+                                    <span class="badge bg-warning text-dark">Ouvert</span>
+                                </div>
+                                <p class="mb-1 text-muted small">{{ ticket.student.fullName }}</p>
+                                <small class="text-muted">{{ ticket.createdAt|date('d/m/Y H:i') }}</small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
